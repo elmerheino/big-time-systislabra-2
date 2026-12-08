@@ -1,0 +1,499 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{fancyhdr}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{comment}
+
+\usepackage{minted}
+\setminted{
+    breaklines=true,
+    breakanywhere=false
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Laboratory Assignments in Operations Research II}
+
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+
+% Redefine section headings: same size as body, fully capitalized, bold
+\usepackage{textcase}
+\usepackage{textcase}
+\usepackage{titlesec}
+\titleformat{\section}
+	{\normalfont\bfseries\MakeTextUppercase}
+	{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{1.5ex plus .2ex minus .2ex}{1ex plus .2ex}
+
+\titleformat{\subsection}
+    {\normalfont}
+    {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{2ex plus .2ex minus .2ex}{2ex plus .2ex}
+
+% \renewcommand{\thesubsection}{\roman{subsection})}
+\usepackage{etoolbox}
+\pretocmd{\section}{\setcounter{subsection}{0}}{}{}
+
+\begin{document}
+{
+\thispagestyle{empty}
+
+{\large                         % Suurempi fontti
+Aalto University
+\par                            % Rivinvaihto
+MS-E2132
+}
+
+\vspace{7cm}                    % Tyhjää tilaa
+
+{\huge \bf                      % Suuri fontti ja bouldaus
+\noindent Laboratory Assignments in \\
+Operations Research II,\\
+Assignment 2
+}
+
+\vspace{2cm}
+\noindent Jonni Järvinen, 1027817\\
+Elmer Heino, 1024849
+% Tähän oma nimi ja opiskelijanumero
+\clearpage % Uusi sivu
+\title{Assignment 2}
+\author{Elmer ja Jonni}
+
+\section{Introduction}
+
+\section{Brief description of the simulink model}
+
+The Simulink model effectively solved this interrelated set of differential equations. It consists of multiple sections: upper section, steam battery and other remaining parts.
+
+\section{Overly eager worker opens the valve $z_1$}
+
+When this valve is opened a lot of stuff happens. I would assume that the pressure of the steam stock will increase as more steam is let into the hight pressure steam stock from the turbine.
+
+We know that the system is in equilibrium in the beginning, hence we can compute the flow as
+
+\begin{equation}
+    f_g  = k_3 z_1 p_{kp} = 0.4 \cdot 1 \cdot 89.25 = 35.7 \text{ kg / s}
+\end{equation}
+
+Then we solve for the new value of signal to find out the new value of valve $z_1$ as follows:
+
+\begin{align}
+    z_1 = \frac{f_g + 3}{k_3 ( p_{kp} + 3 )} = \frac{35.7 + 3}{0.4 \cdot 89.25 } = \frac{38.7}{35.7 } = 1.0840336 
+\end{align}
+
+When we simulate the system with this new value we can see that the pressure of the high pressure stock decreases from $89.25$ to a whopping $82.64$ after the system has settled for a while. This goes against my assumptions, the pressure actually decreases. In Fig. \ref{fig:ex2-pressure-fig} this can be seen clearly.
+
+Interestingly, the flow into turbine increases by 3 only briefly, eventually settling back to the original equilibrium value as can be seen from fig. \ref{fig:ex2-flow-into-turbine}.
+
+
+\section{Managing steady state margins}
+
+We added a P controller to the power plants as in Fig. \ref{fig:ex3-P-controller}. After doing so we experimented with a few P values on the controller, with the other parameters being zero. That is, we initially used a simple P controller and tried to tune it manually with little success as can be seen from Figure. \ref{fig:ex3_p_pkp}. In none of the cases considered is the pressure $p_{kp}$ actually kept at the desired level. When an integral term is added as in Fig. \ref{fig:ex3_pi_pkp} we see that the controller manages to bring the system back to equilibrium, however, there is a lot of oscillation to be seen and the response is rather slow. The derivative term solves this issue, as it anticipates changes, as can be seen in \ref{fig:ex3_pid_pkp}.
+
+An easier way to tune a PID controller is to study the system thoroughly and analyze how it works then concluding some sufficient parameters for P, I and D. This is very tedious, and not always possible. Hence, other methods have been developed. One such method is the Ziegler–Nichols method, which is based on considering the steepest tangent of the step response. After we have this tangent, we aim to find out its intercepts with the x and y axes. Together with a table, these values reveal us the parameters of the PID controller.
+
+% TODO: inser PID control equation here
+
+% TODO: insert the Ziegler Nichols method here.
+
+% TODO: pistä kuvaaja siitä miten polttoaineen syöttö muuttuu koko prosessin aikana että sitä saa vertailtua.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/exercise3/pid_manual/p_pkp_open_to_open_95lw.pdf}
+        \caption{P controller.}
+        \label{fig:ex3_p_pkp}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/exercise3/pid_manual/pi_pkp_open_to_open_95lw.pdf}
+        \caption{PI controller, $P=3.6944$.}
+        \label{fig:ex3_pi_pkp}
+    \end{subfigure}
+
+    \bigskip
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/exercise3/pid_manual/pid_pkp_open_to_open_95lw.pdf}
+        \caption{PID controller, $P=3.6944$, $I=0.0522$.}
+        \label{fig:ex3_pid_pkp}
+    \end{subfigure}
+
+    \caption{Pressure $p_{kp}$ with manually tuned P, PI and PID controllers.}
+    \label{fig:ex3_pkp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/exercise3/pid_manual/p_fuel_45lw.pdf}
+        \caption{P controller}
+        \label{fig:pid_manual_p_u}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/exercise3/pid_manual/pi_fuel_45lw.pdf}
+        \caption{PI controller}
+        \label{fig:pid_manual_pi_u}
+    \end{subfigure}
+
+    \vspace{1em}
+
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/exercise3/pid_manual/pid_fuel_45lw.pdf}
+        \caption{PID controller}
+        \label{fig:pid_manual_pid_u}
+    \end{subfigure}
+    \caption{Fuel injection $u$ for the manually tuned controllers: P with $P = 1, 2, 5$; PI with $P = 3.6944$ and $I = 0.01, 0.03, 0.0522, 0.1$; and PID with $P = 3.6944$, $I = 0.0522$ and $D = 0, 10, 25, 50$.}
+    \label{fig:pid_manual_u}
+\end{figure}
+
+\clearpage
+
+\section{State feedback control}
+
+First we need to define the state of the system, which is simply
+
+\begin{equation}
+    x = \begin{bmatrix}
+        f_p \\ p_k \\ p_{kp}
+    \end{bmatrix}
+\end{equation}
+
+These variables appear in the equations
+
+\begin{align}
+T_1 \frac{d f_p(t)}{dt} + f_p(t) &= k_0 u(t), \\
+\frac{d p_k(t)}{dt} &= \frac{f_p(t) - f_{ka}(t)}{T_s}, \\
+\frac{d p_{kp}(t)}{dt} &= k_2 \left( f_{ka}(t) - f_g(t) \right),
+\end{align}
+
+where $f_{ka}(t)$ is defined algebraically as $f_{ka}(t) = k_1 \sqrt{p_k^2(t) - p_{kp}^2(t)}$. Next we want to write this system in the standard form, which will allow further analysis
+
+\begin{align}
+ \frac{d f_p(t)}{dt}  &=  \frac{k_0}{T_1}  u(t) - \frac{1}{T_1} f_p(t) \\
+\frac{d p_k(t)}{dt} &= \frac{1 }{T_s} f_p(t) - \frac{1}{T_s} f_{ka}(t), \\
+\frac{d p_{kp}(t)}{dt} &=  k_2 f_{ka}(t) - k_2 f_g(t)
+\end{align}
+
+Taking a closer look at equations with $f_{ka}$ yields us with
+
+\begin{align}
+    \frac{d p_k(t)}{dt} &= \frac{1 }{T_s} f_p(t) - \frac{1}{T_s} k_1 \sqrt{p_k^2(t) - p_{kp}^2(t)} \\
+    \frac{d p_{kp}(t)}{dt} &= - k_2 f_g(t) + k_2 k_1 \sqrt{p_k^2(t) - p_{kp}^2(t)} 
+\end{align}
+
+
+Now this system needs to be linearized at the equilibrium point, as these two equations are clearly nonlinear in terms of our state $x$. We use a first order Taylor approximation Eq. \ref{eq:first-order-taylor}  around the equilibrium point $(p_k^{eq}, p_{kp}^{eq})$. 
+
+\begin{equation}
+    \frac{d \mathbf{x}}{dt} \approx \mathbf{F}((p_k^{eq}, p_{kp}^{eq}), t) +  D \mathbf{F} ((p_k^{eq}, p_{kp}^{eq}) ,t) \left( x - x_0 \right)
+    \label{eq:first-order-taylor}
+\end{equation}
+% Source: https://en.wikipedia.org/wiki/Linearization#Multivariable_functions
+
+This linearization is done using SymPy code \ref{code:sympy-computation} yielding the results:
+
+\begin{equation}
+\dot{x} = 
+    \left[\begin{matrix}\frac{k_{0} \left(u - \frac{k_{1} \sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}}{k_{0}}\right)}{T_{1}} - \frac{f_{p} - k_{1} \sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}}{T_{1}}\\- \frac{k_{1} p^{eq}_{k} \left(p_{k} - p^{eq}_{k}\right)}{T_{s} \sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}} + \frac{k_{1} p^{eq}_{kp} \left(p_{kp} - p^{eq}_{kp}\right)}{T_{s} \sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}} + \frac{f_{p} - k_{1} \sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}}{T_{s}}\\\frac{k_{1} k_{2} p^{eq}_{k} \left(p_{k} - p^{eq}_{k}\right)}{\sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}} - \frac{k_{1} k_{2} p^{eq}_{kp} \left(p_{kp} - p^{eq}_{kp}\right)}{\sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}}\end{matrix}\right]
+\end{equation}
+% TODO: lisää (t) kaikkien p_k f_p ja p_kp jälknee, että tietää mikä on funktio ja mikä ei.
+
+Writing this in the standard form $\dot{x} = Ax + Bu $ we have the matrices
+
+\begin{equation}
+    A = \left[\begin{matrix}- \frac{1}{T_{1}} & 0 & 0\\\frac{1}{T_{s}} & - \frac{k_{1} p^{eq}_{k}}{T_{s} \sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}} & \frac{k_{1} p^{eq}_{kp}}{T_{s} \sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}}\\0 & \frac{k_{1} k_{2} p^{eq}_{k}}{\sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}} & - \frac{k_{1} k_{2} p^{eq}_{kp}}{\sqrt{\left(p^{eq}_{k}\right)^{2} - \left(p^{eq}_{kp}\right)^{2}}}\end{matrix}\right]
+    \quad
+    B = \left[\begin{matrix}\frac{k_{0}}{T_{1}}\\0\\0\end{matrix}\right]
+\end{equation}
+
+% TODO: analyze controllability of the system using the matrix condition. Näissät voidaan viitata siihen Optimal Control Theory by Kirk vaikka ihan sysipaska kirja onkin.
+% source: https://en.wikipedia.org/wiki/Controllability
+
+% Ja tää controllability liittyi ton matriixin A rankkiin jollain tietyllä tosi hienolla tavalla. Löytyy niistä introduction to dynamic systems slideista. DynSystems.pdf.
+
+% TODO: form the ricatti equation and derive optimal control
+
+The state control feedback is given by the equation
+
+\begin{equation}
+    u = u_0 - K( x - x_{eq})
+\end{equation}
+
+where the matrix $K$ is given by solving the Ricatti equation with some $Q$ and $R$. The Ricatti equation gives a solution for optimal control $u$ minimizing the functional
+
+\begin{equation}
+    J = \int_0^\infty \left( x^T Q x + u^T R u \right)\, dt.
+\end{equation}
+
+The matrices $Q$ and $R$ can be interpreted as penalizing large deviations in equilibrium and control respectively.
+
+% TODO: yappaa mikä onkaan se closed loop paska
+
+% The algebraic ricatti equation:
+% 
+% $$A^T P + P A - P B R^{-1} B^T P + Q = 0$$
+% 
+% and the gain $$K = R^{-1} B^T P$$
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex4/state_feedback/lqr_pkp_45lw.pdf}
+        \caption{Pressure $p_{kp}$}
+        \label{fig:lqr_pkp}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex4/state_feedback/lqr_fg_45lw.pdf}
+        \caption{Flow into turbine $f_g$}
+        \label{fig:lqr_fg}
+    \end{subfigure}
+
+    \vspace{1em}
+
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex4/state_feedback/lqr_u_45lw.pdf}
+        \caption{Fuel injection $u$}
+        \label{fig:lqr_u}
+    \end{subfigure}
+    \caption{Closed-loop responses of the upper section for the five weighting choices (Bryson, $10\,Q$, $0.1\,Q$, $10\,R$, $0.1\,R$).}
+    \label{fig:lqr_triangle}
+\end{figure}
+
+By trying a few different values of $Q$ and $R$ as in figure \ref{fig:lqr_triangle} we see that the state control alone is not enough to bring the system back to equilibrium after the valve is opened. This behavior is explained by the fact that there is a missing integration term. Similar to the PID controller, the integral term is crucial, as a P or a PI controller alone is not sufficient to restore equilibrium.
+
+To get the closed loop system, we substitute the control law into the original state equatoion. We put $\delta u = -K\,\delta x$, where $\delta x = x - x_{eq}$ and $\delta u = u - u_0$, into the linearized model which gives the closed-loop system
+
+$$\delta\dot x = (A - BK)\,\delta x .$$
+
+The poles of the closed loop are the eigenvalues of $A - BK$. The gain $K$ is
+
+$$K = R^{-1}B^TP,$$
+
+where $P$ is the positive definite solution of the algebraic Riccati equation
+
+$$A^TP + PA - PBR^{-1}B^TP + Q = 0 .$$
+
+
+% TODO: selitä tää paremmilla detaljeilla. Vastaus liittyy jotenkin sen linearisoinnin vakiotermiiin, ja sen muuttumiseen kun hana avataan.
+
+% TODO: Explain the Bryson criterium
+
+\newpage
+
+
+
+\section{Adding integral feedback}
+
+We need to add integral feedback to the state feedback above.
+
+Now we define the error as the deviation from equilibrium high pressure stock pressure
+
+\begin{equation}
+    e = r - y = r - Cx
+\end{equation}
+
+We want the system to take into account the accumulated error
+
+\begin{equation}
+    x_i(t) = \int_0^t e(\tau)\,d\tau .
+\end{equation}
+
+To get the additional state equation we differentiate this and have
+
+\begin{align}
+    \dot{x_i} (t) = e = r - y = r - Cx
+\end{align}
+
+Then we stack them together with what we derived in the previous section. Again, we have the linearized system
+
+$$\delta\dot x = A\,\delta x + B\,\delta u, \qquad \dot x_i = -C\,\delta x$$
+
+where we take the deltas to mean deviation from the equilibrium as we are considering the linearized system $$\dot x \approx A\,(x - x_{eq}) + B\,(u - u_0) = A\,\delta x + B\,\delta u .$$
+
+Now writing it out in fill with $\tilde x = \begin{bmatrix}\delta x \\ x_i\end{bmatrix}$ we have the augmented system
+
+\begin{equation}
+    \underbrace{\begin{bmatrix}\delta\dot x \\ \dot x_i\end{bmatrix}}_{\dot{\tilde x}} = \underbrace{\begin{bmatrix} A & 0 \\ -C & 0\end{bmatrix}}_{\tilde A}\underbrace{\begin{bmatrix}\delta x \\ x_i\end{bmatrix}}_{\tilde x} + \underbrace{\begin{bmatrix} B \\ 0\end{bmatrix}}_{\tilde B}\delta u
+\end{equation}
+
+
+Consider the control law $u = -\tilde K\tilde x$ with $\tilde K = \begin{bmatrix}K & k_i\end{bmatrix}$. Writing this out gives 
+
+\begin{equation}
+\label{eq:ex5-control-law}
+    \delta u = -\begin{bmatrix}K & k_i\end{bmatrix}\begin{bmatrix}\delta x \\ x_i\end{bmatrix} = -K\,\delta x - k_i\,x_i
+\end{equation}
+
+which we can apply in Simulink.
+
+Next we substitute the control from Eq. \ref{eq:ex5-control-law} to the state equation (linearized) to yield us
+
+\begin{equation}
+    \delta\dot x = A\,\delta x + B(-K\delta x - k_i x_i) = (A - BK)\,\delta x - Bk_i\,x_i
+\end{equation}
+
+
+and writing this out in matrix form gives 
+
+$$\dot{\tilde x} = \begin{bmatrix} A - BK & -Bk_i \\ -C & 0\end{bmatrix}\tilde x = (\tilde A - \tilde B\tilde K)\,\tilde x$$
+
+with the integration equation remaining in form $\dot x_i = -C\,\delta x$.
+
+Now when we simulate the system with this added feedback, we see a much more prompt return to equilibrium after disruption
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex5/state_feedback/lqr_pkp_45lw.pdf}
+        \caption{Pressure $p_{kp}$}
+        \label{fig:lqr_pkp_int}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex5/state_feedback/lqr_fg_45lw.pdf}
+        \caption{Flow into turbine $f_g$}
+        \label{fig:lqr_fg_int}
+    \end{subfigure}
+
+    \vspace{1em}
+
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex5/state_feedback/lqr_u_45lw.pdf}
+        \caption{Fuel injection $u$}
+        \label{fig:lqr_u_int}
+    \end{subfigure}
+    \caption{Closed-loop responses of the upper section for the five weighting choices (Bryson, $10\,Q$, $0.1\,Q$, $10\,R$, $0.1\,R$) with integral feedback.}
+    \label{fig:lqr_triangle_int}
+\end{figure}
+
+
+% 7. Why this removes the offset
+% 
+% Suppose the closed loop is stable, which LQR guarantees when $(\tilde A,\tilde B)$ is controllable. In steady state every derivative is zero, so the last row gives
+% 
+% $$0 = \dot x_i = -C\,\delta x \;\Rightarrow\; \delta p_{kp} = 0.$$
+% 
+% This does not depend on $A$, $B$ or $K$. A constant disturbance, such as the valve opening, adds a term to the plant rows. It does not appear in the integrator row, so it cannot change this conclusion.
+% 
+% The other equations still have to balance, and $x_i$ adjusts to make that happen. In the valve case the plant needs $\delta u = +3$ kg/s in steady state. With $k_i = -0.06$ that means $x_i = 50$. The integrator has stored the extra fuel the controller needs.
+% 
+% Plain state feedback has no such memory. To hold $p_{kp}$ at 89.25 after the valve opens, the static gain would need $-K\delta x_{ss}$ to equal exactly $3$ for the specific $\delta x_{ss}$ the new equilibrium requires. That only happens by accident. So the loop settles somewhere else, with an offset.
+
+
+
+
+
+\newpage
+
+
+\section{Comparing the two modes of control}
+
+As we can see from figure \ref{fig:lqr_triangle_int} the state feedback with integration manages to control the system back to equilibrium quite swiftly.  With PI and PID control in figures \ref{fig:ex3_pi_pkp} and \ref{fig:ex3_pid_pkp} the system is also restored to equilibrium. However with state feedback and integration this change is much more swift and more controlled.
+
+Taking a look at the fuel injection with a P, PI and PID controller in Fig. \ref{fig:pid_manual_u} and comparin with that of Fig. \ref{fig:lqr_u_int} with state feedback and integration, we see that also the changes in fuel injectrion are much more controlled. Large changes result in use of more expensive fuels, so state feedback control is better in this respect too.
+
+Therefore we conclude that the best controller to move onward with is state feedback with integration.
+
+\newpage
+
+\section{TODO}
+
+
+\section{TODO}
+
+\section{TODO}
+
+\section{Conclusion}
+
+\newpage
+
+\section{appendix}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/exercise2/pkp_open_to_open_95lw_ann.pdf}
+    \caption{Pressure of stock when $z_1$ goes from 1 to 1.0840336}
+    \label{fig:ex2-pressure-fig}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures//exercise2/fg_open_to_open_95lw_ann.pdf}
+    \caption{Flow into turbine.}
+    \label{fig:ex2-flow-into-turbine}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.5\linewidth]{figures/exercise3/p-controller-kykenta.png}
+\caption{Inserted P controller to the power plant.}
+\label{fig:ex3-P-controller}
+\end{figure}
+
+\begin{figure}
+\begin{minted}{python}
+import sympy as sp
+
+fp, pk, pkp, u = sp.symbols('f_p p_k p_kp u', real=True)
+T1, Ts, k0, k1, k2, fg = sp.symbols('T_1 T_s k_0 k_1 k_2 f_g', positive=True)
+
+# nonlinear model
+fka = k1*sp.sqrt(pk**2 - pkp**2)
+F = sp.Matrix([
+    (-fp + k0*u)/T1,
+    (fp - fka)/Ts,
+    k2*(fka - fg)
+    ])
+x  = sp.Matrix([fp, pk, pkp])
+uv = sp.Matrix([u])
+
+# expansion point at equilibrium
+pk_eq, pkp_eq = sp.symbols('p_k^eq p_kp^eq', positive=True)
+fg_eq = k1*sp.sqrt(pk_eq**2 - pkp_eq**2)
+fp_eq = fg_eq
+u_eq  = fp_eq/k0
+x0 = sp.Matrix([fp_eq, pk_eq, pkp_eq])
+u0 = sp.Matrix([u_eq])
+at0 = {fp: fp_eq, pk: pk_eq, pkp: pkp_eq, u: u_eq, fg: fg_eq}
+
+# First order taylor expansion
+F0 = F.subs(at0)
+A  = F.jacobian(x).subs(at0)
+B  = F.jacobian(uv).subs(at0)
+F_lin = F0 + A*(x - x0) + B*(uv - u0)
+
+print("F(x0,u0) =", sp.simplify(F0).T)
+display(sp.simplify(F_lin))
+print(sp.latex(F_lin))
+
+# Convert linearized system into standard form
+A = sp.simplify(F_lin.jacobian(x))
+B = sp.simplify(F_lin.jacobian(uv))
+display(A, B)
+print(sp.latex(A))
+print(sp.latex(B))
+\end{minted}
+    \caption{Code for linearizing the sytem around equilibrium.}
+    \label{code:sympy-computation}
+\end{figure}
+
+\end{document}

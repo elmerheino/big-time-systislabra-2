@@ -159,7 +159,6 @@ u_all   = zeros(nT, nC);
 
 for i = 1:nC
     K_tilde = Kall(i,:);      % 1x4 gain [K ki] used by the Matrix Gain block in the model
-    K_best  = K_tilde;        % models/plant_state_feedback_int.slx names the gain parameter K_best
 
     SimOut = sim('plant_state_feedback_int', Simulation_Time);
     [tu, iu] = unique(SimOut.time, 'last');

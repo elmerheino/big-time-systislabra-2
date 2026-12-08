@@ -3,13 +3,20 @@
 % Matlab-script: Simulation and control of a thermal power plant
 % ==================================================
 %
-% Run this script to initialize the values needed in model.mdl
+% Run this script to initialize the values needed in models/plant_pid.slx
 %
 % Ex. 3: manual tuning of P, PI and PID controllers.
 %
 % This file only RUNS the simulations and saves the results.
-% The figures are made in ex3pidplots.m (called at the end of this file,
+% The figures are made in ex3_pid_manual_plots.m (called at the end of this file,
 % or run it alone to redraw without simulating again).
+
+%% Paths
+% Shared functions (common/) and Simulink models (models/) live at the
+% repository root; figures and results are written next to this script.
+here = fileparts(mfilename('fullpath'));
+if isempty(here), here = pwd; end
+addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));
 
 %% Parameters and initial values
 
@@ -87,7 +94,7 @@ tGrid = (0:0.5:Simulation_Time).';
 p_val = 1;
 i_val = 0;
 d_val = 0;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_P1 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_P1  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -96,7 +103,7 @@ fg_P1  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 2;
 i_val = 0;
 d_val = 0;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_P2 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_P2  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -105,7 +112,7 @@ fg_P2  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 5;
 i_val = 0;
 d_val = 0;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_P5 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_P5  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -117,7 +124,7 @@ fg_P5  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 3.6944;
 i_val = 0.01;
 d_val = 0;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PI1 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PI1  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -126,7 +133,7 @@ fg_PI1  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 3.6944;
 i_val = 0.03;
 d_val = 0;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PI2 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PI2  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -135,7 +142,7 @@ fg_PI2  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 3.6944;
 i_val = 0.0522;
 d_val = 0;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PI3 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PI3  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -144,7 +151,7 @@ fg_PI3  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 3.6944;
 i_val = 0.1;
 d_val = 0;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PI4 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PI4  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -156,7 +163,7 @@ fg_PI4  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 3.6944;
 i_val = 0.0522;
 d_val = 0;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PID1 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PID1  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -165,7 +172,7 @@ fg_PID1  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 3.6944;
 i_val = 0.0522;
 d_val = 10;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PID2 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PID2  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -174,7 +181,7 @@ fg_PID2  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 3.6944;
 i_val = 0.0522;
 d_val = 25;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PID3 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PID3  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -183,7 +190,7 @@ fg_PID3  = interp1(tu, SimOut.fg(iu),  tGrid);
 p_val = 3.6944;
 i_val = 0.0522;
 d_val = 50;
-SimOut = sim('plant', Simulation_Time);
+SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PID4 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PID4  = interp1(tu, SimOut.fg(iu),  tGrid);
@@ -191,11 +198,11 @@ fg_PID4  = interp1(tu, SimOut.fg(iu),  tGrid);
 
 %% Save results
 
-if ~isfolder("results")
-    mkdir("results");
+if ~isfolder(fullfile(here, "results"))
+    mkdir(fullfile(here, "results"));
 end
-save("results/ex3_pid_manual.mat", "tGrid", "pkp_*", "fg_*");
+save(fullfile(here, "results", "pid_manual.mat"), "tGrid", "pkp_*", "fg_*");
 
 %% Plot (reads the saved results, can be run on its own)
 
-ex3pidplots
+run(fullfile(here, "ex3_pid_manual_plots.m"))

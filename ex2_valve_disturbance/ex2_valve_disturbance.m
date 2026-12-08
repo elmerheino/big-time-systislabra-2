@@ -3,9 +3,16 @@
 % Matlab-script: Simulation and control of a thermal power plant
 % ==================================================
 % 
-% Run this script to initialize the values needed in model.mdl
+% Run this script to initialize the values needed in models/plant_pid.slx
 % 
-% See example in lines 50-54 for running the model inside of Matlab
+% The model is simulated with sim() near the end of this script.
+
+%% Paths
+% Shared functions (common/) and Simulink models (models/) live at the
+% repository root; figures and results are written next to this script.
+here = fileparts(mfilename('fullpath'));
+if isempty(here), here = pwd; end
+addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));
 
 %% Parameters and initial values
 
@@ -30,7 +37,7 @@ k_out = 210.0;	% amplification of battery discharge control
 
 
 % Equilibrium values:
-u_0 = 35.7; % fuel injection [kg / s] <= Value changed in step block 
+% u_0 = 35.7; % fuel injection [kg / s] <= Value changed in step block 
 fp_0   = 35.7;	% steam generation in the boiler [kg/s]
 pk_0   = 91.0;	% pressure of the boiler [bar]
 pkp_0  = 89.25;	% pressure of the high pressure stock [bar]
@@ -44,39 +51,26 @@ ma_0   = 150000.0; % mass of the water in the battery [kg]
 fkul_0 = 35.7; % flow to consumption [kg/s]
 pvp_0  = 3.0;	% pressure of the counter pressure stock [bar]
 
-%% Simuloidaan ex. 3 säädetään vähän PID controlleria
+%% Running the simulations inside of the Matlab-script
 
+%% Simuloidaan case  ex. 2 
+
+% Ex. 2 woker opens valve from open to open
 z1_0 = 1;
-z1_time = 200;
+z1_time = 600;
+z1_1 = 1.0840336;
 
-% Ex. 2 eager worker opens valve from open to open
+% p_val PID controller P value
+p_val = 0.00;
 
-% flow_to_add = 3;
-% fg_eq = k3*z1_0*pkp_0;
-% z1_1 = (fg_eq + flow_to_add)/ (k3*(pkp_0 + flow_to_add));
-z1_1 = z1_0;
+Simulation_Time = 1500;
+SimOut = sim('plant_pid',Simulation_Time);
 
-%% Ex. 3. Step in fuel injection i. e. no step
-u_0_1 = u_0 + 3;
-u_0_time = 500;
+%figure;
+%plot(SimOut.time, SimOut.pkp)
 
+plot_latex(SimOut.time, SimOut.pkp, fullfile(here, "figs", "open_loop_pkp_95lw.pdf"), 0.95, ...
+    XLabel="$t$ [s]", YLabel="$p_{kp}$");
 
-%% Optimal PID control values from lecture.
-% p_val = 3.6944;
-% i_val = 0.0522;
-% d_val = 50;
-
-%% Manuaalista kokeilua
-p_val = 1;
-i_val = 1;
-d_val = 1;
-
-Simulation_Time = 1000;
-SimOut = sim('plant',Simulation_Time);
-
-%% Z N tuning shittii
-
-%% plot_latex_zn(SimOut.time, SimOut.pkp, "figs/zn.pdf", 0.6, XLabel="$t$ [s]", YLabel="$y$");
-plot_latex_zn(SimOut.time, SimOut.pkp, "figs/zn.pdf", 0.6, ...
-    StepTime=u_0_time, StepSize=1, ...
-    XLabel="$t$ [s]", YLabel="$y$");
+plot_latex(SimOut.time, SimOut.fg, fullfile(here, "figs", "open_loop_fg_95lw.pdf"), 0.95, ...
+    XLabel="$t$ [s]", YLabel="Flow into turbine $f_{g}$ [kg/s]")

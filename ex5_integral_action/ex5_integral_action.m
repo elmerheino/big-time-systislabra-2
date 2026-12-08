@@ -10,8 +10,15 @@
 %
 % This file designs the gains, RUNS the nonlinear model for each weighting
 % choice, saves the results and makes the plots (styled by plot_latex.m).
-% The model (plant_ex5.slx) reads the 1x4 gain from the workspace variable
+% The model (models/plant_state_feedback_int.slx) reads the 1x4 gain from the workspace variable
 % K_tilde (K_best is set to the same value, see the simulation loop).
+
+%% Paths
+% Shared functions (common/) and Simulink models (models/) live at the
+% repository root; figures and results are written next to this script.
+here = fileparts(mfilename('fullpath'));
+if isempty(here), here = pwd; end
+addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));
 
 %% Parameters and initial values
 
@@ -152,9 +159,9 @@ u_all   = zeros(nT, nC);
 
 for i = 1:nC
     K_tilde = Kall(i,:);      % 1x4 gain [K ki] used by the Matrix Gain block in the model
-    K_best  = K_tilde;        % plant_ex5.slx names the gain parameter K_best
+    K_best  = K_tilde;        % models/plant_state_feedback_int.slx names the gain parameter K_best
 
-    SimOut = sim('plant_ex5', Simulation_Time);
+    SimOut = sim('plant_state_feedback_int', Simulation_Time);
     [tu, iu] = unique(SimOut.time, 'last');
 
     pk_all(:,i)  = interp1(tu, SimOut.pk(iu),  tGrid);
@@ -166,16 +173,16 @@ end
 
 %% Save results
 
-if ~isfolder("results")
-    mkdir("results");
+if ~isfolder(fullfile(here, "results"))
+    mkdir(fullfile(here, "results"));
 end
-save("results/ex5_state_feedback_int.mat", "tGrid", "labels", "Kall", "poles", ...
+save(fullfile(here, "results", "state_feedback_int.mat"), "tGrid", "labels", "Kall", "poles", ...
      "pk_all", "pkp_all", "fp_all", "fg_all", "u_all");
 
 %% Plots (same style as ex3, reads the results saved above)
 
-if ~isfolder("figs/ex5/state_feedback")
-    mkdir("figs/ex5/state_feedback");
+if ~isfolder(fullfile(here, "figs"))
+    mkdir(fullfile(here, "figs"));
 end
 
 % Legend settings: upper right corner, small font
@@ -185,33 +192,33 @@ legFs45  = 6;     % legend font size [pt] for the 0.45\linewidth figures
 legFs95  = 7;     % legend font size [pt] for the 0.95\linewidth figures
 
 plot_latex(tGrid, pkp_all, ...
-    "figs/ex5/state_feedback/lqr_pkp_45lw.pdf", 0.45, ...
+    fullfile(here, "figs", "lqr_pkp_45lw.pdf"), 0.45, ...
     XLabel="$t$ [s]", YLabel="$p_{kp}$", ...
     Legend=labels, LegendLocation=legLoc, LegendFontSize=legFs45);
 
 plot_latex(tGrid, fg_all, ...
-    "figs/ex5/state_feedback/lqr_fg_45lw.pdf", 0.45, ...
+    fullfile(here, "figs", "lqr_fg_45lw.pdf"), 0.45, ...
     XLabel="$t$ [s]", YLabel="Flow into turbine $f_{g}$ [kg/s]", ...
     Legend=labels, LegendLocation=legLoc, LegendFontSize=legFs45);
 
 plot_latex(tGrid, u_all, ...
-    "figs/ex5/state_feedback/lqr_u_45lw.pdf", 0.45, ...
+    fullfile(here, "figs", "lqr_u_45lw.pdf"), 0.45, ...
     XLabel="$t$ [s]", YLabel="Fuel injection $u$ [kg/s]", ...
     Legend=labels, LegendLocation=legLoc, LegendFontSize=legFs45);
 
 
 
 plot_latex(tGrid, pkp_all, ...
-    "figs/ex5/state_feedback/lqr_pkp_95lw.pdf", 0.95, ...
+    fullfile(here, "figs", "lqr_pkp_95lw.pdf"), 0.95, ...
     XLabel="$t$ [s]", YLabel="$p_{kp}$", ...
     Legend=labels, LegendLocation=legLoc, LegendFontSize=legFs95);
 
 plot_latex(tGrid, fg_all, ...
-    "figs/ex5/state_feedback/lqr_fg_95lw.pdf", 0.95, ...
+    fullfile(here, "figs", "lqr_fg_95lw.pdf"), 0.95, ...
     XLabel="$t$ [s]", YLabel="Flow into turbine $f_{g}$ [kg/s]", ...
     Legend=labels, LegendLocation=legLoc, LegendFontSize=legFs95);
 
 plot_latex(tGrid, u_all, ...
-    "figs/ex5/state_feedback/lqr_u_95lw.pdf", 0.95, ...
+    fullfile(here, "figs", "lqr_u_95lw.pdf"), 0.95, ...
     XLabel="$t$ [s]", YLabel="Fuel injection $u$ [kg/s]", ...
     Legend=labels, LegendLocation=legLoc, LegendFontSize=legFs95);

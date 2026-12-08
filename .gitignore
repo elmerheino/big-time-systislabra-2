@@ -1,1 +1,14 @@
-slprj
+# Simulink build artefacts and caches
+slprj/
+*.slxc
+*.mexa64
+*.mexmaci64
+*.mexmaca64
+*.mexw64
+
+# MATLAB editor backups
+*.asv
+*.m~
+
+# macOS
+.DS_Store

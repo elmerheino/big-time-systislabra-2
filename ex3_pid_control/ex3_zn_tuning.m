@@ -3,9 +3,16 @@
 % Matlab-script: Simulation and control of a thermal power plant
 % ==================================================
 % 
-% Run this script to initialize the values needed in model.mdl
+% Run this script to initialize the values needed in models/plant_pid.slx
 % 
-% See example in lines 50-54 for running the model inside of Matlab
+% The model is simulated with sim() near the end of this script.
+
+%% Paths
+% Shared functions (common/) and Simulink models (models/) live at the
+% repository root; figures and results are written next to this script.
+here = fileparts(mfilename('fullpath'));
+if isempty(here), here = pwd; end
+addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));
 
 %% Parameters and initial values
 
@@ -68,50 +75,15 @@ u_0_time = 500;
 
 %% Manuaalista kokeilua
 p_val = 1;
-i_val = 0;
-d_val = 0;
+i_val = 1;
+d_val = 1;
 
-Simulation_Time = 1500;
-SimOut = sim('plant',Simulation_Time);
+Simulation_Time = 1000;
+SimOut = sim('plant_pid',Simulation_Time);
 
-plot_latex(SimOut.time, SimOut.pkp, "figs/ex3/pid_manual/p_val1/pkp_open_to_open_95lw.pdf", 0.45, ...
-    XLabel="$t$ [s]", YLabel="$p_{kp}$");
+%% Z N tuning shittii
 
-plot_latex(SimOut.time, SimOut.fg, "figs/ex3/pid_manual/p_val1/fg_open_to_open_95lw.pdf", 0.45, ...
-    XLabel="$t$ [s]", YLabel="Flow into turbine $f_{g}$ [kg/s]")
-
-%% Toinen arvo
-
-p_val = 2;
-i_val = 0;
-d_val = 0;
-
-Simulation_Time = 1500;
-SimOut = sim('plant',Simulation_Time);
-
-plot_latex(SimOut.time, SimOut.pkp, "figs/ex3/pid_manual/p_val2/pkp_open_to_open_95lw.pdf", 0.45, ...
-    XLabel="$t$ [s]", YLabel="$p_{kp}$");
-
-plot_latex(SimOut.time, SimOut.fg, "figs/ex3/pid_manual/p_val2/fg_open_to_open_95lw.pdf", 0.45, ...
-    XLabel="$t$ [s]", YLabel="Flow into turbine $f_{g}$ [kg/s]")
-
-%% Kolmas arvo
-
-p_val = 5;
-i_val = 0;
-d_val = 0;
-
-Simulation_Time = 1500;
-SimOut = sim('plant',Simulation_Time);
-
-plot_latex(SimOut.time, SimOut.pkp, "figs/ex3/pid_manual/p_val5/pkp_open_to_open_95lw.pdf", 0.45, ...
-    XLabel="$t$ [s]", YLabel="$p_{kp}$");
-
-plot_latex(SimOut.time, SimOut.fg, "figs/ex3/pid_manual/p_val5/fg_open_to_open_95lw.pdf", 0.45, ...
-    XLabel="$t$ [s]", YLabel="Flow into turbine $f_{g}$ [kg/s]")
-
-
-%% Z N tuning shitti
-
-plot_latex_zn(SimOut.time, SimOut.pkp, "figs/zn.pdf", 0.6, XLabel="$t$ [s]", YLabel="$y$");
-[fig, zn] = plot_latex_zn(SimOut.time, SimOut.pkp, "figs/zn.pdf", StepTime=1, StepSize=2);
+%% plot_latex_zn(SimOut.time, SimOut.pkp, fullfile(here, "figs", "zn_step_response_60lw.pdf"), 0.6, XLabel="$t$ [s]", YLabel="$y$");
+plot_latex_zn(SimOut.time, SimOut.pkp, fullfile(here, "figs", "zn_step_response_60lw.pdf"), 0.6, ...
+    StepTime=u_0_time, StepSize=1, ...
+    XLabel="$t$ [s]", YLabel="$y$");

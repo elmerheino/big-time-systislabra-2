@@ -9,6 +9,7 @@ text is in [`docs/instructions.pdf`](docs/instructions.pdf).
 .
 ├── docs/
 │   └── instructions.pdf                 assignment text
+├── report/                              LaTeX report, mirrored from Overleaf (read-only here)
 ├── common/                              shared MATLAB functions
 │   ├── plot_latex.m                     LaTeX-styled figure export
 │   └── plot_latex_zn.m                  Ziegler–Nichols step-response figure + gains
@@ -43,6 +44,15 @@ Open any `exN_*/exN_*.m` script and run it. Each script adds `common/` and
 `models/` to the MATLAB path itself, and writes its figures to `figs/` and
 its `.mat` results to `results/` inside its own exercise folder, so it does
 not matter what MATLAB's current folder is.
+
+## Report (Overleaf)
+
+`report/` is a one-way mirror of the Overleaf project, kept up to date by
+[`.github/workflows/sync-overleaf.yml`](.github/workflows/sync-overleaf.yml)
+(hourly, or on demand from the Actions tab → *Sync report from Overleaf* →
+*Run workflow*). The workflow only clones from Overleaf; it never pushes to it.
+Edit the report on Overleaf, not here: local edits to `report/` are
+overwritten on the next sync.
 
 ## Figure names
 

@@ -1,0 +1,62 @@
+# Mirrors the Overleaf report into report/ (one-way: Overleaf -> GitHub).
+#
+# The Overleaf project is only ever cloned into a throw-away directory and
+# copied over; nothing is ever pushed to Overleaf. Do not edit report/ in
+# this repo: the next sync overwrites it with whatever is on Overleaf.
+#
+# Needs the repository secret OVERLEAF_TOKEN (an Overleaf git token:
+# Overleaf > Account Settings > Git integration > Generate token).
+
+name: Sync report from Overleaf
+
+on:
+  schedule:
+    - cron: "23 * * * *"   # every hour (UTC)
+  workflow_dispatch:        # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: overleaf-sync
+  cancel-in-progress: false
+
+env:
+  OVERLEAF_PROJECT_ID: 6ad9eadcc3f8645ff109610c
+  TARGET_DIR: report
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Clone the Overleaf project (read-only)
+        env:
+          OVERLEAF_TOKEN: ${{ secrets.OVERLEAF_TOKEN }}
+        run: |
+          if [ -z "$OVERLEAF_TOKEN" ]; then
+            echo "::error::Repository secret OVERLEAF_TOKEN is not set."
+            exit 1
+          fi
+          src="$RUNNER_TEMP/overleaf"
+          git clone --quiet --depth 1 \
+            "https://git:${OVERLEAF_TOKEN}@git.overleaf.com/${OVERLEAF_PROJECT_ID}" "$src"
+          # Belt and braces: make the clone unable to push anywhere.
+          git -C "$src" remote set-url --push origin DISABLED
+          mkdir -p "$TARGET_DIR"
+          rsync -a --delete --exclude ".git" "$src/" "$TARGET_DIR/"
+          rm -rf "$src"
+
+      - name: Commit changes, if any
+        run: |
+          git add -A "$TARGET_DIR"
+          if git diff --cached --quiet; then
+            echo "Report is already up to date."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Sync report from Overleaf"
+          git push

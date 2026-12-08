@@ -7,6 +7,10 @@
 %
 % Ex. 3: manual tuning of P, PI and PID controllers.
 %
+% NOTE: the fuel injection is read from SimOut.u, so models/plant_pid.slx must
+% log the fuel injection (controller output, i.e. the signal that goes into
+% the boiler) with a To Workspace block named "u" (same settings as pkp, fg).
+%
 % This file only RUNS the simulations and saves the results.
 % The figures are made in ex3_pid_manual_plots.m (called at the end of this file,
 % or run it alone to redraw without simulating again).
@@ -98,6 +102,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_P1 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_P1  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_P1 = interp1(tu, SimOut.u(iu),  tGrid);
 
 %% P = 2
 p_val = 2;
@@ -107,6 +112,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_P2 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_P2  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_P2 = interp1(tu, SimOut.u(iu),  tGrid);
 
 %% P = 5
 p_val = 5;
@@ -116,6 +122,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_P5 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_P5  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_P5 = interp1(tu, SimOut.u(iu),  tGrid);
 
 
 %% ===== STUDY 2: PI controller, P = 3.6944, I = 0.01, 0.03, 0.0522, 0.1 =====
@@ -128,6 +135,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PI1 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PI1  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_PI1 = interp1(tu, SimOut.u(iu),  tGrid);
 
 %% PI: I = 0.03
 p_val = 3.6944;
@@ -137,6 +145,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PI2 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PI2  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_PI2 = interp1(tu, SimOut.u(iu),  tGrid);
 
 %% PI: I = 0.0522
 p_val = 3.6944;
@@ -146,6 +155,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PI3 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PI3  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_PI3 = interp1(tu, SimOut.u(iu),  tGrid);
 
 %% PI: I = 0.1
 p_val = 3.6944;
@@ -155,6 +165,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PI4 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PI4  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_PI4 = interp1(tu, SimOut.u(iu),  tGrid);
 
 
 %% ===== STUDY 3: PID controller, P = 3.6944, I = 0.0522, D = 0, 10, 25, 50 =====
@@ -167,6 +178,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PID1 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PID1  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_PID1 = interp1(tu, SimOut.u(iu),  tGrid);
 
 %% PID: D = 10
 p_val = 3.6944;
@@ -176,6 +188,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PID2 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PID2  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_PID2 = interp1(tu, SimOut.u(iu),  tGrid);
 
 %% PID: D = 25
 p_val = 3.6944;
@@ -185,6 +198,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PID3 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PID3  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_PID3 = interp1(tu, SimOut.u(iu),  tGrid);
 
 %% PID: D = 50 (lecture values)
 p_val = 3.6944;
@@ -194,6 +208,7 @@ SimOut = sim('plant_pid', Simulation_Time);
 [tu, iu] = unique(SimOut.time, 'last');
 pkp_PID4 = interp1(tu, SimOut.pkp(iu), tGrid);
 fg_PID4  = interp1(tu, SimOut.fg(iu),  tGrid);
+fuel_PID4 = interp1(tu, SimOut.u(iu),  tGrid);
 
 
 %% Save results
@@ -201,7 +216,7 @@ fg_PID4  = interp1(tu, SimOut.fg(iu),  tGrid);
 if ~isfolder(fullfile(here, "results"))
     mkdir(fullfile(here, "results"));
 end
-save(fullfile(here, "results", "pid_manual.mat"), "tGrid", "pkp_*", "fg_*");
+save(fullfile(here, "results", "pid_manual.mat"), "tGrid", "pkp_*", "fg_*", "fuel_*");
 
 %% Plot (reads the saved results, can be run on its own)
 

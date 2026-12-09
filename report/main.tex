@@ -450,8 +450,29 @@ When we put a step to $f_{kul}$ what Fig. \ref{fig:ex7_fkul_step} shows happens.
 
 
 \section{Controller to keep counter pressure within limits}
+% exercise 8
 
-TODO
+We added a PID controller to the valve $z_1$ and experimented with different types of controllers with proportional, integration and derivative controllers. The results are presented in \ref{fig:ex8_panel}. As we can see from the figure \ref{fig:ex8_panel_pvp} withtout at controller, the counter pressure drops with a change in $f_{kul}$ but even the most simple P controller is enough to prevent this from happening.
+
+
+TODO: comment which one of these is the best
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/ex8/panel_cmp.pdf}
+    \caption{Response of the plant to a $2\,\mathrm{kg/s}$ step in $f_{kul}$ at $t=200\,\mathrm{s}$ with no controller and with P ($P=5$), I ($I=0.2$), PI ($P=5$, $I=0.2$) and ID ($I=0.2$, $D=100$) control of the valve $z_1$: (a) counter pressure, (b) net flow into the battery and (c) valve setting.}
+    \label{fig:ex8_panel}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/ex8/i_sweep_fbat_80lw.pdf}
+    \caption{Net flow into the battery $f_{in}-f_{out}$ after a $2\,\mathrm{kg/s}$ step in $f_{kul}$ at $t=200\,\mathrm{s}$ for different integral gains $I$ of the I-controller. A larger gain returns the battery flow to zero faster. Smaller gains result int some rather erratic behavior.}
+    \label{fig:ex8_i_sweep}
+\end{figure}
+ 
 
 \section{Add steam battery to the control of counter pressure}
 

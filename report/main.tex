@@ -64,6 +64,7 @@ Elmer Heino, 1024849
 \author{Elmer ja Jonni}
 
 \section{Introduction}
+Operating a thermal power plant is a challenging task due to the fluctuating demand for electricity which makes profits unreliable. The most efficient model is ensured when demand can be predicted so that production can be increased in time. The goal of this project is to construct a Simulink model to simulate a thermal power plant on multiple levels to provide an accurate representation of its operation and have it adapt to different scenarios.
 
 \section{Brief description of the simulink model}
 
@@ -415,12 +416,50 @@ Therefore we conclude that the best controller to move onward with is state feed
 
 \newpage
 
-\section{TODO}
+\section{What happens when you change $f_{kul}$ with state feedback in place}
+
+When we put a step to $f_{kul}$ what Fig. \ref{fig:ex7_fkul_step} shows happens. The counter pressure literally collapses way beyong a reasonable ten percent marigin.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex7/pvp_fkul_step_45lw.pdf}
+        \caption{Counter pressure $p_{vp}$ with the $\pm 10\,\%$ limits}
+        \label{fig:ex7_pvp}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex7/pvp_fkul_step_zoom_45lw.pdf}
+        \caption{Counter pressure $p_{vp}$ close to the step}
+        \label{fig:ex7_pvp_zoom}
+    \end{subfigure}
+
+    \vspace{1em}
+
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/ex7/pa_fkul_step_45lw.pdf}
+        \caption{Battery pressure $p_a$}
+        \label{fig:ex7_pa}
+    \end{subfigure}
+    \caption{Response of the entire plant to a sudden $2\,\mathrm{kg/s}$ increase in the flow to consumption $f_{kul}$ at $t = 200\,\mathrm{s}$ with $z_1 = 1.0$.}
+    \label{fig:ex7_fkul_step}
+\end{figure}
 
 
-\section{TODO}
+\section{Controller to keep counter pressure within limits}
 
-\section{TODO}
+TODO
+
+\section{Add steam battery to the control of counter pressure}
+
+TODO
+
+\section{Optimize and fine tune parameters in all of the controllers}
+
+TODO
 
 \section{Conclusion}
 

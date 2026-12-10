@@ -1,23 +1,3 @@
-% ==================================================
-% MS-E2133 - Systems analysis laboratory II
-% Matlab-script: Simulation and control of a thermal power plant
-% ==================================================
-%
-% Run this script to initialize the values needed in models/plant_pid.slx
-%
-% Ex. 3: manual tuning of P, PI and PID controllers.
-%
-% NOTE: the fuel injection is read from SimOut.u, so models/plant_pid.slx must
-% log the fuel injection (controller output, i.e. the signal that goes into
-% the boiler) with a To Workspace block named "u" (same settings as pkp, fg).
-%
-% This file only RUNS the simulations and saves the results.
-% The figures are made in ex3_pid_manual_plots.m (called at the end of this file,
-% or run it alone to redraw without simulating again).
-
-%% Paths
-% Shared functions (common/) and Simulink models (models/) live at the
-% repository root; figures and results are written next to this script.
 here = fileparts(mfilename('fullpath'));
 if isempty(here), here = pwd; end
 addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));
@@ -76,7 +56,6 @@ u_0_1 = u_0 + 3;
 u_0_time = 500;
 
 
-%% Optimal PID control values from lecture.
 % p_val = 3.6944;
 % i_val = 0.0522;
 % d_val = 50;
@@ -85,14 +64,10 @@ u_0_time = 500;
 
 Simulation_Time = 1500;
 
-% Every run has its own (variable-step) time vector, so each result is
-% resampled onto this common grid. That is what lets us plot several runs
-% in one figure. The two lines after each sim() do that (unique() drops
-% duplicate time stamps at jumps).
 tGrid = (0:0.5:Simulation_Time).';
 
 
-%% ===== STUDY 1: P controller, P = 1, 2, 5 =====
+%% p controller
 
 %% P = 1
 p_val = 1;
@@ -125,7 +100,7 @@ fg_P5  = interp1(tu, SimOut.fg(iu),  tGrid);
 fuel_P5 = interp1(tu, SimOut.u(iu),  tGrid);
 
 
-%% ===== STUDY 2: PI controller, P = 3.6944, I = 0.01, 0.03, 0.0522, 0.1 =====
+%% pi controller
 
 %% PI: I = 0.01
 p_val = 3.6944;
@@ -168,7 +143,7 @@ fg_PI4  = interp1(tu, SimOut.fg(iu),  tGrid);
 fuel_PI4 = interp1(tu, SimOut.u(iu),  tGrid);
 
 
-%% ===== STUDY 3: PID controller, P = 3.6944, I = 0.0522, D = 0, 10, 25, 50 =====
+%% pid controller
 
 %% PID: D = 0
 p_val = 3.6944;
@@ -211,13 +186,11 @@ fg_PID4  = interp1(tu, SimOut.fg(iu),  tGrid);
 fuel_PID4 = interp1(tu, SimOut.u(iu),  tGrid);
 
 
-%% Save results
+%% save simulations results
 
 if ~isfolder(fullfile(here, "results"))
     mkdir(fullfile(here, "results"));
 end
 save(fullfile(here, "results", "pid_manual.mat"), "tGrid", "pkp_*", "fg_*", "fuel_*");
-
-%% Plot (reads the saved results, can be run on its own)
 
 run(fullfile(here, "ex3_pid_manual_plots.m"))

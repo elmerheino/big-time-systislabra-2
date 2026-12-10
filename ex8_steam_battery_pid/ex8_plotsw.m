@@ -1,7 +1,3 @@
-% ==================================================
-% Ex. 8 figure script
-% ==================================================
-
 here = fileparts(mfilename('fullpath'));
 if isempty(here), here = pwd; end
 addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));

@@ -1,8 +1,3 @@
-% ==================================================
-% MS-E2133 - Systems analysis laboratory II
-% Matlab-script: Simulation and control of a thermal power plant
-% ==================================================
-
 % ex8 skripti tekee kans kuvaajt
 
 %% Paths
@@ -65,9 +60,6 @@ dfkul_time = 200;
 % Steam battery on (1) or off (0)
 bat_max = 1;
 
-%% Net flow into the steam battery (charging - discharging) [kg/s]
-% Not logged in the model. It is calculated from p_vp and p_a with the same
-% equations as the battery controllers in the model:
 %   charging:    k5*sqrt(pcp^2 - pa^2) * clamp(-k_in*(pvp_0 - pvp),    0, bat_max)
 %   discharging: k6*pa                 * clamp( k_out*(pvp_0 - pvp)/pa, 0, bat_max)
 
@@ -75,13 +67,9 @@ charge    = @(pvp, pa) k5*sqrt(pcp^2 - pa.^2) .* min(max(-k_in*(pvp_0 - pvp), 0)
 discharge = @(pvp, pa) k6*pa .* min(max(k_out*(pvp_0 - pvp)./pa, 0), bat_max);
 calc_fbat = @(pvp, pa) charge(pvp, pa) - discharge(pvp, pa);
 
-%% State feedback controller with integral action
-% u = u_0 - K_tilde * [fp - fp_0; pk - pk_0; pkp - pkp_0; xi],  xi' = pkp_0 - pkp
 % Choosing the K~ corresponding to 0.1 R in ricatti equation
 
 K_tilde = [9.3069   10.6830   21.4109   -0.7906];
-
-%% Common settings for all runs
 
 Simulation_Time = 800;
 tGrid = (0:0.5:Simulation_Time).';

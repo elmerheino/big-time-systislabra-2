@@ -1,17 +1,3 @@
-% ==================================================
-% Ex. 3 manual tuning: figures
-% ==================================================
-% Reads the results saved by ex3_pid_manual.m and makes 9 figures
-% (p_kp, f_g and the fuel injection u for each of the P, PI and PID studies),
-% every figure with all tuning values of that study overlaid in different
-% colours.
-% Styling and saving is done by plot_latex.m.
-
-
-%% Paths
-% Shared functions (common/) and Simulink models (models/) live at the
-% repository root; figures and results are written next to this script.
-
 here = fileparts(mfilename('fullpath'));
 if isempty(here), here = pwd; end
 addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));

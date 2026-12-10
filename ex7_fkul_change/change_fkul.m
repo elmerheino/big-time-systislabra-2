@@ -1,8 +1,3 @@
-% ==================================================
-% MS-E2133 - Systems analysis laboratory II
-% Matlab-script: Simulation and control of a thermal power plant
-% ==================================================
-
 %% Paths
 % Shared functions (common/) and Simulink models (models/) live at the
 % repository root; figures and results are written next to this script.
@@ -61,8 +56,6 @@ z1_1 = 1.0;
 dfkul = 2.0;       % size of the step [kg/s]
 dfkul_time = 200;  % time of the step [s]
 
-%% State feedback controller with integral action
-% u = u_0 - K_tilde * [fp - fp_0; pk - pk_0; pkp - pkp_0; xi],  xi' = pkp_0 - pkp
 % Choosing the K~ correspsonding to 0.1 R in ricatti equation
 
 K_tilde = [9.3069   10.6830   21.4109   -0.7906];
@@ -82,14 +75,12 @@ fprintf("largest deviation = %.4f bar = %.2f %% of pvp_0 (limit 10 %%)\n", dev, 
 
 %% Figures
 
-% Counter pressure together with the +-10 % limits
 fig = plot_latex(SimOut.time, [SimOut.pvp, pvp_hi*ones(size(SimOut.time)), pvp_lo*ones(size(SimOut.time))], ...
     "figs/pvp_fkul_step_95lw.pdf", 0.95, ...
     XLabel="$t$ [s]", YLabel="Counter pressure $p_{vp}$ [bar]", ...
     Legend=["$p_{vp}$", "$1.1\,p_{vp,0}$", "$0.9\,p_{vp,0}$"], ...
     LegendLocation="east", YLim=[2.5 3.5]);
 
-% Draw the limits as red dashed lines and save again
 ax = findobj(fig, 'Type', 'axes');
 ln = flipud(ax(1).Children);
 set(ln(2:3), 'LineStyle', '--', 'Color', [0.84 0.15 0.16]);
@@ -105,25 +96,18 @@ plot_latex(SimOut.time, SimOut.pvp, "figs/pvp_fkul_step_zoom_95lw.pdf", 0.95, ..
 plot_latex(SimOut.time, SimOut.pa, "figs/pa_fkul_step_95lw.pdf", 0.95, ...
     XLabel="$t$ [s]", YLabel="Battery pressure $p_{a}$ [bar]", Close=true);
 
-% Sitten viel pienemmät kuvaajat et voi tehä paneelin
-
-%% Figures
-
-% Counter pressure together with the +-10 % limits
 fig = plot_latex(SimOut.time, [SimOut.pvp, pvp_hi*ones(size(SimOut.time)), pvp_lo*ones(size(SimOut.time))], ...
     "figs/pvp_fkul_step_45lw.pdf", 0.45, ...
     XLabel="$t$ [s]", YLabel="Counter pressure $p_{vp}$ [bar]", ...
     Legend=["$p_{vp}$", "$1.1\,p_{vp,0}$", "$0.9\,p_{vp,0}$"], ...
     LegendLocation="east", YLim=[2.5 3.5]);
 
-% Draw the limits as red dashed lines and save again
 ax = findobj(fig, 'Type', 'axes');
 ln = flipud(ax(1).Children);
 set(ln(2:3), 'LineStyle', '--', 'Color', [0.84 0.15 0.16]);
 exportgraphics(fig, "figs/pvp_fkul_step_45lw.pdf", 'ContentType', 'vector', 'BackgroundColor', 'white');
 close(fig);
 
-% Counter pressure close to the step (automatic y-axis)
 plot_latex(SimOut.time, SimOut.pvp, "figs/pvp_fkul_step_zoom_45lw.pdf", 0.45, ...
     XLabel="$t$ [s]", YLabel="Counter pressure $p_{vp}$ [bar]", ...
     XLim=[dfkul_time-10, dfkul_time+90], Close=true);

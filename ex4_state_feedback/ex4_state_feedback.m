@@ -1,17 +1,4 @@
-% ==================================================
-% MS-E2133 - Systems analysis laboratory II
-% Matlab-script: Simulation and control of a thermal power plant
-% ==================================================
-%
-% Ex. 4: state feedback (LQR) for the upper section.
-%
-% This file designs the gains, RUNS the nonlinear model for each weighting
-% choice, saves the results and makes the plots (styled by plot_latex.m).
-% The model reads the gain from the workspace variable K.
-
 %% Paths
-% Shared functions (common/) and Simulink models (models/) live at the
-% repository root; figures and results are written next to this script.
 here = fileparts(mfilename('fullpath'));
 if isempty(here), here = pwd; end
 addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));
@@ -66,11 +53,9 @@ else
     z1_1  = z1_0;
 end
 
-%% Equilibrium state
 x_eq = [fp_0; pk_0; pkp_0];
 
-%% Linearized upper section: xdot = A x + B u   (design only)
-% State x = [fp; pk; pkp] (deviations), input u = fuel injection deviation
+%% linearized ssystem: xdot = A x + B u
 D = sqrt(pk_0^2 - pkp_0^2);     % requires pk_0 > pkp_0
 
 A = [ -1/T1,              0,                         0;
@@ -85,7 +70,7 @@ fprintf('Controllability rank = %d (need %d)\n', rank(Co), n);
 
 %% LQR design for each weighting candidate
 
-% Starting point: Bryson's rule, 1/(max acceptable deviation)^2
+% bryson's rule first, then trying other options from there
 xmax = [2; 1; 1];     % fp [kg/s], pk [bar], pkp [bar] (adjust)
 umax = 5;             % fuel injection deviation [kg/s] (adjust)
 Q_base = diag(1./xmax.^2);
@@ -111,12 +96,9 @@ for i = 1:nC
     fprintf('All stable: %d\n', all(real(poles(:,i)) < 0));
 end
 
-%% Common settings for all runs
 
 Simulation_Time = 1500;
 
-% Every run has its own (variable-step) time vector, so each result is
-% resampled onto this common grid. This lets us plot several runs in one figure.
 tGrid = (0:0.5:Simulation_Time).';
 nT = numel(tGrid);
 
@@ -126,7 +108,7 @@ fp_all  = zeros(nT, nC);
 fg_all  = zeros(nT, nC);
 u_all   = zeros(nT, nC);
 
-%% ===== STUDY: state feedback, one simulation per weighting =====
+%% some simulatioms
 
 for i = 1:nC
     K_best = Kall(i,:);      % gain used by the Matrix Gain block in the model
@@ -149,7 +131,7 @@ end
 save(fullfile(here, "results", "state_feedback.mat"), "tGrid", "labels", "Kall", "poles", ...
      "pk_all", "pkp_all", "fp_all", "fg_all", "u_all");
 
-%% Plots (same style as ex3, reads the results saved above)
+%% Plots
 
 plot_latex(tGrid, pkp_all, ...
     fullfile(here, "figs", "lqr_pkp_45lw.pdf"), 0.45, ...

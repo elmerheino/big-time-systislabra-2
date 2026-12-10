@@ -1,15 +1,3 @@
-% ==================================================
-% MS-E2133 - Systems analysis laboratory II
-% Matlab-script: Simulation and control of a thermal power plant
-% ==================================================
-% 
-% Run this script to initialize the values needed in models/plant_pid.slx
-% 
-% The model is simulated with sim() near the end of this script.
-
-%% Paths
-% Shared functions (common/) and Simulink models (models/) live at the
-% repository root; figures and results are written next to this script.
 here = fileparts(mfilename('fullpath'));
 if isempty(here), here = pwd; end
 addpath(fullfile(here, "..", "common"), fullfile(here, "..", "models"));

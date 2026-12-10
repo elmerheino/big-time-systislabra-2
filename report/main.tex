@@ -452,12 +452,29 @@ When we put a step to $f_{kul}$ what Fig. \ref{fig:ex7_fkul_step} shows happens.
 \section{Controller to keep counter pressure within limits}
 % exercise 8
 
-We added a PID controller to the valve $z_1$ and experimented with different types of controllers with proportional, integration and derivative controllers. The results are presented in \ref{fig:ex8_panel}. As we can see from the figure \ref{fig:ex8_panel_pvp} withtout at controller, the counter pressure drops with a change in $f_{kul}$ but even the most simple P controller is enough to prevent this from happening.
+We added a PID controller to the valve $z_1$ and experimented with different types of controllers with proportional, integration and derivative controllers. The results are presented in \ref{fig:ex8_panel}. As we can see from the figure \ref{fig:ex8_panel} (a) without a controller, the counter pressure drops with a change in $f_{kul}$ but even the most simple P controller is enough to prevent this from happening.
+
+The I and ID controlles seem to result in the mode oscillation in the battery flow and valve setting $z_1$ as can be seen from figures \ref{fig:ex8_panel} (b) and (c). This kind of oscillation is rather undesireable and we would prefer smaller and more exact adjustments towards the equilibrium as would be the case with just a P or PI controller.
 
 
 TODO: comment which one of these is the best
 
+\begin{align}
+  f_\mathrm{ch}  &= k_5\sqrt{p_{cp}^2 - p_a^2}\; z_2,
+  & z_2 &= \mathrm{sat}_{[0,\,z_{2,\max}]}\!\bigl(-k_\mathrm{in}\,(p_{vp,0}-p_{vp})\bigr) \\
+  f_\mathrm{dis} &= k_6\, p_a\, z_3,
+  & z_3 &= \mathrm{sat}_{[0,\,z_{3,\max}]}\!\left(k_\mathrm{out}\,\frac{p_{vp,0}-p_{vp}}{p_a}\right) \\
+  f_\mathrm{bat} &= f_\mathrm{ch} - f_\mathrm{dis}
+\end{align}
 
+\begin{equation}
+    \mathrm{sat}_{[a,b]}(x) = \min\bigl(\max(x,\,a),\,b\bigr)
+\end{equation}
+
+\begin{align}
+  \dot{p}_{vp} &= k_4\,(f_g - f_\mathrm{kul} - f_\mathrm{bat}) \\
+  \dot{p}_a    &= \frac{f_\mathrm{bat}}{m_{a,0}}\,(h_1 p_a + h_2)
+\end{align}
 
 \begin{figure}[H]
     \centering

@@ -44,7 +44,7 @@ u_0_time = 500;
 z1_0    = 1;
 z1_time = 200;
 
-open_valve = true;  % true: valve opening as in ex. 2, false: no valve step
+open_valve = true;
 flow_to_add = 3;
 if open_valve
     fg_eq = k3*z1_0*pkp_0;

@@ -60,6 +60,7 @@ dfkul_time = 200;
 % Steam battery on (1) or off (0)
 bat_max = 1;
 
+% Useful equations from the report again
 %   charging:    k5*sqrt(pcp^2 - pa^2) * clamp(-k_in*(pvp_0 - pvp),    0, bat_max)
 %   discharging: k6*pa                 * clamp( k_out*(pvp_0 - pvp)/pa, 0, bat_max)
 
@@ -73,8 +74,6 @@ K_tilde = [9.3069   10.6830   21.4109   -0.7906];
 
 Simulation_Time = 800;
 tGrid = (0:0.5:Simulation_Time).';
-
-%% ===== No controller =====
 
 %% No controller
 p_val = 0;

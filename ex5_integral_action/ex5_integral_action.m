@@ -44,11 +44,9 @@ z1_time = 200;
 
 fg_eq = k3*z1_0*pkp_0;                    % = 35.7 kg/s
 
-open_valve = true;  % true: valve opening as in ex. 2, false: no valve step
+open_valve = true;
 flow_to_add = 3;
 if open_valve
-    % Flow into the turbine is k3*z1*pkp. At the moment the valve opens pkp is
-    % still pkp_0, so adding flow_to_add kg/s needs  z1_1 = (fg + 3)/(k3*pkp_0).
     z1_1 = (fg_eq + flow_to_add)/(k3*pkp_0);
 else
     z1_1 = z1_0;

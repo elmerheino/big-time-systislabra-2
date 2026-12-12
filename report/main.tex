@@ -6,6 +6,7 @@
 \usepackage{float}
 \usepackage{subcaption}
 \usepackage{comment}
+\usepackage{booktabs}
 
 \usepackage{minted}
 \setminted{
@@ -68,7 +69,7 @@ Operating a thermal power plant is a challenging task due to the fluctuating dem
 
 \section{Brief description of the simulink model}
 
-The Simulink model effectively solved this interrelated set of differential equations. It consists of multiple sections: upper section, steam battery and other remaining parts.
+The Simulink model effectively solved this interrelated set of differential equations. It consists of multiple sections: upper section, steam battery and other remaining parts all of which are explained in detail within this report.
 
 \section{Overly eager worker opens the valve $z_1$}
 
@@ -86,22 +87,62 @@ Then we solve for the new value of signal to find out the new value of valve $z_
     z_1 = \frac{f_g + 3}{k_3 ( p_{kp} + 3 )} = \frac{35.7 + 3}{0.4 \cdot 89.25 } = \frac{38.7}{35.7 } = 1.0840336 
 \end{align}
 
-When we simulate the system with this new value we can see that the pressure of the high pressure stock decreases from $89.25$ to a whopping $82.64$ after the system has settled for a while. This goes against my assumptions, the pressure actually decreases. In Fig. \ref{fig:ex2-pressure-fig} this can be seen clearly.
+When we simulate the system with this new value we can see that the pressure of the high pressure stock decreases from $89.25$ to a whopping $82.64$ after the system has settled for a while. This goes against my assumptions, the pressure actually decreases. In figure \ref{fig:ex2-pressure-fig} this can be seen clearly.
 
-Interestingly, the flow into turbine increases by 3 only briefly, eventually settling back to the original equilibrium value as can be seen from fig. \ref{fig:ex2-flow-into-turbine}.
+Interestingly, the flow into turbine increases by 3 only briefly, eventually settling back to the original equilibrium value as can be seen from figure \ref{fig:ex2-flow-into-turbine}.
 
 
 \section{Managing steady state margins}
 
-We added a P controller to the power plants as in Fig. \ref{fig:ex3-P-controller}. After doing so we experimented with a few P values on the controller, with the other parameters being zero. That is, we initially used a simple P controller and tried to tune it manually with little success as can be seen from Figure. \ref{fig:ex3_p_pkp}. In none of the cases considered is the pressure $p_{kp}$ actually kept at the desired level. When an integral term is added as in Fig. \ref{fig:ex3_pi_pkp} we see that the controller manages to bring the system back to equilibrium, however, there is a lot of oscillation to be seen and the response is rather slow. The derivative term solves this issue, as it anticipates changes, as can be seen in \ref{fig:ex3_pid_pkp}.
+We added a P controller to the power plants as in figure \ref{fig:ex3-P-controller}. After doing so we experimented with a few P values on the controller, with the other parameters being zero. That is, we initially used a simple P controller and tried to tune it manually with little success as can be seen from Figure. \ref{fig:ex3_p_pkp}. In none of the cases considered is the pressure $p_{kp}$ actually kept at the desired level. When an integral term is added as in figure \ref{fig:ex3_pi_pkp} we see that the controller manages to bring the system back to equilibrium, however, there is a lot of oscillation to be seen and the response is rather slow. The derivative term solves this issue, as it anticipates changes, as can be seen in \ref{fig:ex3_pid_pkp}.
 
 An easier way to tune a PID controller is to study the system thoroughly and analyze how it works then concluding some sufficient parameters for P, I and D. This is very tedious, and not always possible. Hence, other methods have been developed. One such method is the Ziegler–Nichols method, which is based on considering the steepest tangent of the step response. After we have this tangent, we aim to find out its intercepts with the x and y axes. Together with a table, these values reveal us the parameters of the PID controller.
+
+Using Matlab we crafted a step response where the fuel intake increases by 3 kg/s and then we computed the relevant intercepts and table values. The resulting response with the tangent can be seen in Fig. \ref{fig:zn-shitti}. Correct values that the simulation gave us are presented in table \ref{tab:zn-shitti-values}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.60\linewidth]{figures//exercise3/step_response_60lw.pdf}
+    \caption{Ziegler–Nichols step response with tangent.}
+    \label{fig:zn-shitti}
+\end{figure}
+
+% Preamble: \usepackage{booktabs}
+\begin{table}[H]
+    \centering
+    \caption{Controller parameters esimated with Ziegler Nichols method. The maximum derivative of the step
+             response is $0.013753$ at $t = 55.0$\,s, giving us $a = 0.21465$
+             and $\tau = 15.607$\,s.}
+    \label{tab:controller_parameters}
+    \begin{tabular}{lccccc}
+        \toprule
+        Controller & $k_p$  & $T_i$ [s] & $T_d$ [s] & $k_i$      & $k_d$    \\
+        \midrule
+        P          & $4.6588$ & $\infty$  & $0$       & $0$        & $0$      \\
+        PI         & $4.1929$ & $52.023$  & $0$       & $0.080598$ & $0$      \\
+        PID        & $5.5906$ & $31.214$  & $7.8034$  & $0.17911$  & $43.626$ \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:zn-shitti-values}
+\end{table}
 
 % TODO: inser PID control equation here
 
 % TODO: insert the Ziegler Nichols method here.
 
 % TODO: pistä kuvaaja siitä miten polttoaineen syöttö muuttuu koko prosessin aikana että sitä saa vertailtua.
+
+% maximum derivative = 0.013753 at t = 55.0 
+% a = 0.21465,  tau = 15.607 s
+% 
+%     name       kp        Ti        Td         ki         kd  
+%     _____    ______    ______    ______    ________    ______
+% 
+%     "P"      4.6588       Inf         0           0         0
+%     "PI"     4.1929    52.023         0    0.080598         0
+%     "PID"    5.5906    31.214    7.8034     0.17911    43.626
+
+
 
 \begin{figure}[H]
     \centering
@@ -295,7 +336,6 @@ $$A^TP + PA - PBR^{-1}B^TP + Q = 0 .$$
 
 % TODO: Explain the Bryson criterium
 
-\newpage
 
 
 
@@ -401,24 +441,18 @@ Now when we simulate the system with this added feedback, we see a much more pro
 
 
 
-
-
-\newpage
-
-
 \section{Comparing the two modes of control}
 
 As we can see from figure \ref{fig:lqr_triangle_int} the state feedback with integration manages to control the system back to equilibrium quite swiftly.  With PI and PID control in figures \ref{fig:ex3_pi_pkp} and \ref{fig:ex3_pid_pkp} the system is also restored to equilibrium. However with state feedback and integration this change is much more swift and more controlled.
 
-Taking a look at the fuel injection with a P, PI and PID controller in Fig. \ref{fig:pid_manual_u} and comparin with that of Fig. \ref{fig:lqr_u_int} with state feedback and integration, we see that also the changes in fuel injectrion are much more controlled. Large changes result in use of more expensive fuels, so state feedback control is better in this respect too.
+Taking a look at the fuel injection with a P, PI and PID controller in figure \ref{fig:pid_manual_u} and comparin with that of figure \ref{fig:lqr_u_int} with state feedback and integration, we see that also the changes in fuel injectrion are much more controlled. Large changes result in use of more expensive fuels, so state feedback control is better in this respect too.
 
 Therefore we conclude that the best controller to move onward with is state feedback with integration.
 
-\newpage
 
 \section{What happens when you change $f_{kul}$ with state feedback in place}
 
-When we put a step to $f_{kul}$ what Fig. \ref{fig:ex7_fkul_step} shows happens. The counter pressure literally collapses way beyong a reasonable ten percent marigin.
+When we put a step to $f_{kul}$ what figure \ref{fig:ex7_fkul_step} shows happens. The counter pressure literally collapses way beyong a reasonable ten percent marigin.
 
 \begin{figure}[H]
     \centering
@@ -491,16 +525,84 @@ TODO: comment which one of these is the best
 \end{figure}
  
 
-\section{Add steam battery to the control of counter pressure}
+\section{Adding steam battery to the control of counter pressure}
 
-TODO
+Including the steam battery in the control of the counter pressure makes a slow and fuel-friendly controller possible since the battery covers the gap. This was done by modifying the charging and discharging signals $z_2$ and $z_3$ from 0 to values between 0 and 1.
+An I-component is not included in the controllers because the battery is a finite store meaning that an integrator would keep changing its charge until $p_{vp}=p_{vp0}$. From this it follows that a sustained change in load would completely fill or drain the battery and the integrator would end up breaking the 0/1 limits. The I-component is also not needed since the turbine controller already has an I-term which removes the steady-state error and the battery's job is only to handle fast changes.\\\\
 
-\section{Optimize and fine tune parameters in all of the controllers}
+The starting point $k_{in} = 25.5,\ k_{out} = 210$ was tested together with several counter-pressure controllers. Because the 0.3 bar band is wide and $p_{vp}$ moves slowly $(k4 = \frac{1}{300})$, $p_{vp}$ deviations are small in every case. The deciding criterion is therefore the fuel: the battery should let the counter-pressure controller be slow enough that the fuel does not move more than 1 kg/s per 100 s. As a compromise, $k_{in}$ was kept at 25.5 and $k_{out}$ was increased to 500
 
-TODO
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/ex9/recharge.png}
+    \caption{Change in $p_a$ over time }
+    \label{fig:ex9_charge}
+\end{figure}
+As seen in figure \ref{fig:ex9_charge}, this strategy does not handle the recharging of the battery since it only happens when $p_{vp}>p_{vp0}$. In the simulation $p_a$ drops from 10 to roughly 7.9 bar and stays there. With the battery alone (right-hand side), it would fall to approximately 2.8 bar and $p_{vp}$ to 2.47 bar, which is below the allowed 2.7 bar.\\
+
+To ensure the battery is never emptied we could add a slow recharge term that drives $p_a$ back toward $p_{a0}$, for example a very slow I-controller on $p_a - p_{a0}$ whose output shifts the $p_{vp}$ reference or adds to $z_2$.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/ex9/ex9_step_battery.png}
+    \caption{Effect of steps and ramps on the state variables}
+    \label{fig:ex9_bat}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/ex10/ex10_sines.png}
+    \caption{Effect of low-frequency sines on the state variables}
+    \label{fig:ex9_sines}
+\end{figure}
+
+
+Figure \ref{fig:ex9_bat} shows that sustained steps and ramps (up and down) are excellent disturbances for testing the cooperation of the battery and the counter-pressure controller. They show how long the battery covers the load before the fuel takes over, and whether the battery depletes or recharges.
+
+Figure \ref{fig:ex9_sines} shows that good disturbances are also sinusoids around 0.01–0.2 rad/s. At these frequencies the split of work between the valve controller and the battery shows up. Low-frequency sines are handled by the controller and fuel, high-frequency ones by the battery.
+
+\section{Optimizing and fine tuning parameters in all of the controllers}
+
+Finally, after the battery changes two sine blocks and a ramp block were added to the model. Initially the sines are 0.005 and 0.1 rad/s with amplitude 0 and the ramp is slope 0 by default starting at t=100 s
+\\\\
+The same settings as above are used for the whole plant. The grid search over the counter-pressure controller (I from 0.002 to 0.1, D = 0 or 10) and $k_{out}$ (210, 500, 1000) used the largest disturbance that stays within all limits as the criterion. Small I with D = 0 gave the largest allowed amplitudes. D = 10 reduced the allowed amplitude at high frequency from about 8 to about 1 kg/s because the derivative term makes the fuel and valve respond to fast disturbances. A larger I gave smaller allowed amplitudes at all frequencies.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/ex10/ex10_steps_ramps.png}
+    \caption{Effect of different steps and ramps on the state variables}
+    \label{fig:ex10_steps}
+\end{figure}
+
+Figure \ref{fig:ex10_steps} shows steps of 2, 5, 6, -2 and -5 kg/s and ramps up to 5.4 kg/s.
+
+Steps up to about +6 kg/s and -5 kg/s stay within all limits. In both directions the binding limit is the fuel rule (more than 1 kg/s per 100 s once the step exceeds these sizes); the battery floor of 5 bar is still respected. The $p_{vp}$ deviation itself stays far below 0.3 bar.
+Ramps with slopes 0.002, 0.01 and 0.05 kg/s² up to +5.4 kg/s, $p_{vp}$ stays well inside the limits.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/ex10/ex10_allowed_amplitude.png}
+    \caption{Effect of sinusoidal disturbances on the maximum amplitude}
+    \label{fig:ex10_all}
+\end{figure}
+
+Figure \ref{fig:ex10_all} shows a combined disturbance with B = 5 kg/s at 0.005 rad/s and $C = B·\frac{\omega_1}{\omega_2} = 0.25 kg/s$ at 0.1 rad/s, with and without the battery. Figure \ref{fig:ex10_all} shows the largest amplitude that satisfies all limits as a function of frequency.
+Without the battery the allowed amplitude is about 0 up to 0.02 rad/s and only 0.8 kg/s at 0.1 rad/s. At low frequency the fuel and the valve have to follow the disturbance and the limit is set by the fuel rule; at high frequency the battery absorbs the disturbance and the limit is set by the battery's own capacity.\\
+
+
+With the amplitudes inversely proportional to frequency and 15\% (5.4 kg/s) being a large deviation at 0.005 rad/s we have compiled the following recommendations for the consumer:\\
+
+Low frequencies (about 0.002–0.01 rad/s): keep the amplitude below about 4 kg/s (roughly 11\% of $f_{kul0}$). A full 15\% swing at 0.005 rad/s slightly exceeds the fuel rule (maximum 4.2 kg/s).
+High frequencies (about 0.1 rad/s): with the $1/\omega$ rule the amplitude would be only about 0.27 kg/s, far below the 8 kg/s the plant can take, so high-frequency disturbances are not a problem. Even up to 0.2 rad/s about 19 kg/s is allowed, well beyond what is expected.\\
+
+Steps: keep step increases below about 6 kg/s (17\%) and decreases below about 5 kg/s (14\%).
+All three keep $p_{vp}$ within 2.7–3.3 bar (the actual deviations are below 0.1 bar), $p_{kp}$ within ±1.785 bar, and the fuel change within 1 kg/s per 100 s.
 
 \section{Conclusion}
+In this report we built and tuned a model to simulate the operation of a thermal power plant. It became evident very early on that the operation of such a system is very intricate and the model had to be adapted to numerous different scenarios with the smallest change possibly causing massive repercussions.\\
 
+The methods used were relatively easy to understand and along with the models they seemed to simulate the operations of an actual power plant well with minimal error.\\
+
+The project as a whole was sufficiently challenging and we learned a lot especially of the usage of Simulink. The main subject of the project could have been a bit more inspiring since near the end it started to feel more like tweaking numbers to raise other numbers instead of solving a problem with real life applications.
 \newpage
 
 \section{appendix}
@@ -569,7 +671,7 @@ display(A, B)
 print(sp.latex(A))
 print(sp.latex(B))
 \end{minted}
-    \caption{Code for linearizing the sytem around equilibrium.}
+    \caption{Code for linearizing the system around equilibrium.}
     \label{code:sympy-computation}
 \end{figure}
 
